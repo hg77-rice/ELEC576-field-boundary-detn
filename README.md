@@ -27,3 +27,7 @@ SLURM: `bash slurm_sample/submit_all.sh` (set account/partition and `PY` first).
 from models import MODELS, MultiDateUNetCBAM   # depends only on PyTorch
 net = MultiDateUNetCBAM(in_channels=24)
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
