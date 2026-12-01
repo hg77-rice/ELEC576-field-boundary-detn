@@ -19,11 +19,16 @@ import torch.nn as nn
 
 from models import MODELS
 from utils.config import ExperimentConfig, add_common_args, config_from_args
-from utils.engine import run_experiment
+from utils.engine import run_experiment, seed_everything
 
 
 def build_model(name: str, cfg: ExperimentConfig) -> nn.Module:
-    """Instantiate model `name` from an ExperimentConfig (also used to reload checkpoints)."""
+    """Instantiate model `name` from an ExperimentConfig (also used to reload checkpoints).
+
+    Seeds all RNGs with `cfg.seed` first, so weight initialization is reproducible
+    for every caller (train.py, run_all.py, ablations, notebooks).
+    """
+    seed_everything(cfg.seed)
     spec = MODELS[name]
     n_bands = len(cfg.bands)
     in_channels = n_bands if spec.input_mode in ("single", "sequence") else cfg.num_months * n_bands

@@ -35,12 +35,21 @@ from utils.metrics import (
 
 
 def seed_everything(seed: int) -> None:
-    """Fix Python, NumPy, and PyTorch RNG seeds for reproducible comparisons."""
+    """Fix Python, NumPy and PyTorch RNGs and request deterministic GPU kernels.
+
+    CPU runs are then bit-reproducible. On CUDA, a few ops (e.g. bilinear upsampling
+    backward) have no deterministic kernel; PyTorch warns and results may differ in the
+    last digits across runs/hardware.
+    """
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")  # deterministic cuBLAS
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    torch.use_deterministic_algorithms(True, warn_only=True)
 
 
 def _train_one_epoch(

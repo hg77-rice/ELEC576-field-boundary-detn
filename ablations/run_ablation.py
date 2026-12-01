@@ -12,10 +12,9 @@ Variants
                    -> convlstm vs temporal_mean isolates the effect of recurrence itself
 Use --base-channels 16 with convlstm to get a parameter-matched model (~2M params).
 
-Differences from the original entry points:
-  * the seed is set BEFORE the model is built, so --seed also controls weight init
-    (train.py builds the model before run_experiment() seeds the RNGs);
+Differences from train.py:
   * after training, per-chip test metrics are written to per_chip_test.csv for paired tests.
+(Both seed the RNGs before building the model, so --seed also controls weight init.)
 
 Run from the Project/ root:
   python -m ablations.run_ablation --variant temporal_mean --seed 0 \

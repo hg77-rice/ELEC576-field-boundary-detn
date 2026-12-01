@@ -25,6 +25,12 @@ from torch.utils.data import DataLoader, Dataset
 
 from utils.config import ExperimentConfig
 
+
+def _seed_worker(worker_id: int) -> None:
+    """Seed NumPy in each DataLoader worker from its (generator-derived) torch seed,
+    so augmentation is reproducible for any num_workers and PyTorch version."""
+    np.random.seed(torch.initial_seed() % 2**32)
+
 InputMode = Literal["single", "stacked", "sequence"]
 
 
@@ -157,6 +163,7 @@ def build_dataloaders(
             num_workers=cfg.num_workers,
             drop_last=False,
             generator=gen,
+            worker_init_fn=_seed_worker,
         ),
         "val": DataLoader(
             val_ds,
